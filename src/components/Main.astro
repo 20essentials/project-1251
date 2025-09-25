@@ -1,0 +1,114 @@
+<canvas class='am-canvas'></canvas>
+
+<style>
+  .am-canvas {
+    position: fixed;
+    width: 100%;
+    height: 100vh;
+  }
+</style>
+
+<script>
+  import { $ } from '@/utils/functions';
+  const canvas = $<HTMLCanvasElement>('.am-canvas');
+  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+  let widthCanvas = (canvas.width = window.innerWidth);
+  let heightCanvas = (canvas.height = window.innerHeight);
+  let quantityParticles = 800;
+  const numOfSides = 9;
+  const angleOfSide = 360 / numOfSides;
+
+  class Particle {
+    x: number;
+    y: number;
+    size: number;
+    startX: number;
+    startY: number;
+    angle: number;
+    radian: number;
+    speed: number;
+    maxDistance: number;
+
+    constructor() {
+      this.reset();
+    }
+
+    reset() {
+      this.x = widthCanvas / 2;
+      this.y = heightCanvas / 2;
+      this.startX = this.x;
+      this.startY = this.y;
+      this.angle = angleOfSide * getRandomInt(0, numOfSides - 1);
+      this.radian = (Math.PI / 180) * (this.angle + 90);
+      this.size = 2;
+      this.speed = 2;
+      this.maxDistance = 60;
+    }
+
+    update() {
+      let dx = this.startX - this.x;
+      let dy = this.startY - this.y;
+      let distance = Math.sqrt(dx * dx + dy * dy);
+
+      if (distance >= this.maxDistance) {
+        this.angle += getRandomInt(0, 1) ? angleOfSide : -angleOfSide;
+        this.radian = (Math.PI / 180) * (this.angle + 90);
+        this.startX = this.x;
+        this.startY = this.y;
+      }
+
+      this.x += this.speed * Math.cos(this.radian);
+      this.y += this.speed * Math.sin(this.radian);
+
+      if (
+        this.x < 0 ||
+        this.x > widthCanvas ||
+        this.y < 0 ||
+        this.y > heightCanvas
+      ) {
+        this.reset();
+      }
+    }
+
+    draw() {
+      ctx.save();
+      ctx.fillStyle = `hsl(180, 100%, 50%)`;
+      ctx.shadowColor = `hsl(180, 100%, 50%)`;
+      ctx.shadowBlur = 1;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  let particles: Particle[] = [];
+
+  function getRandomInt(min: number, max: number) {
+    return ~~(Math.random() * (max - min + 1)) + min;
+  }
+
+  function reset() {
+    widthCanvas = canvas.width = window.innerWidth;
+    heightCanvas = canvas.height = window.innerHeight;
+    particles = [];
+    for (let i = 0; i < quantityParticles; i++) {
+      particles.push(new Particle());
+    }
+  }
+
+  function drawCanvas() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+    ctx.fillRect(0, 0, widthCanvas, heightCanvas);
+    for (let i = 0; i < particles.length; i++) {
+      particles[i].update();
+      particles[i].draw();
+    }
+
+    requestAnimationFrame(drawCanvas);
+  }
+
+  reset();
+  drawCanvas();
+  window.addEventListener('resize', reset);
+</script>
